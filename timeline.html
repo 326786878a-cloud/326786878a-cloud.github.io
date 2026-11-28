@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一个普通人的一生 - 时间线</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 16px;
+        }
+        nav{
+            display:flex;
+            gap:8px;
+            margin-bottom:30px;
+        }
+        nav a{
+            flex:1;
+            text-align:center;
+            padding:10px;
+            background:#e9ecef;
+            text-decoration:none;
+            color:#333;
+            border-radius:10px;
+        }
+        nav a.active{
+            background:#28b970;
+            color:white;
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            color: #222;
+            margin-bottom:8px;
+        }
+        .box{
+            background:#fff;
+            border-radius:16px;
+            padding:20px;
+            margin-bottom:20px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+        .timeline-head{
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:12px;
+            font-weight:bold;
+            font-size:18px;
+        }
+        .item{
+            border-bottom:1px solid #eee;
+            padding:12px 0;
+        }
+        .item-time{
+            font-size:13px;
+            color:#777;
+            margin-bottom:4px;
+        }
+        .del-btn{
+            background:#ef4444;
+            color:white;
+            padding:6px 10px;
+            font-size:14px;
+            border:none;
+            border-radius:8px;
+            margin-top:6px;
+            cursor:pointer;
+        }
+        .tip{
+            text-align:center;
+            color:#999;
+            font-size:14px;
+            margin-top:8px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html">录入回忆</a>
+        <a href="timeline.html" class="active">时间线</a>
+        <a href="setting.html">设置</a>
+    </nav>
+    <h1>我的回忆时间线</h1>
+
+    <div class="box">
+        <div class="timeline-head">
+            <span>回忆列表</span>
+            <span id="countText">共0条</span>
+        </div>
+        <div id="timelineList">
+            <div class="tip">还没有记录，写下第一段回忆吧</div>
+        </div>
+    </div>
+
+<script>
+const timelineList = document.getElementById('timelineList');
+const countText = document.getElementById('countText');
+let memoryList = JSON.parse(localStorage.getItem('memoryList')) || [];
+
+function render(){
+    countText.innerText = `共${memoryList.length}条`;
+    if(memoryList.length === 0){
+        timelineList.innerHTML = `<div class="tip">还没有记录，写下第一段回忆吧</div>`;
+        return;
+    }
+    timelineList.innerHTML = "";
+    memoryList.forEach((item, idx)=>{
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+            <div class="item-time">${item.time}</div>
+            <div>${item.content}</div>
+            <button class="del-btn" data-idx="${idx}">删除这条</button>
+        `;
+        timelineList.appendChild(div);
+    })
+    document.querySelectorAll('.del-btn').forEach(btn=>{
+        btn.onclick = function(){
+            const i = Number(this.dataset.idx);
+            memoryList.splice(i,1);
+            localStorage.setItem('memoryList', JSON.stringify(memoryList));
+            render();
+        }
+    })
+}
+render();
+</script>
+</body>
+</html>
