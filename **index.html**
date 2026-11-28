@@ -1,105 +1,164 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>一个普通人的一生</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-body{background:#f6f6f8;padding:16px;max-width:700px;margin:0 auto}
-h1{font-size:22px;margin-bottom:20px;text-align:center;color:#222}
-.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px #00000012}
-textarea{width:100%;min-height:120px;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:16px;outline:none}
-.btn-group{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
-button{padding:12px 16px;border:none;border-radius:10px;font-size:16px;cursor:pointer}
-.btn-voice{background:#4080ff;color:white}
-.btn-submit{background:#33b864;color:white}
-.btn-clear{background:#ff5959;color:white}
-.memory-item{padding:12px;border-bottom:1px solid #eee}
-.setting-tip{color:#777;font-size:14px;margin-top:8px}
-#list{margin-top:20px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一个普通人的一生</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f7f7f7;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom:24px;
+        }
+        h1 {
+            font-size:22px;
+            color:#333;
+            margin-bottom:6px;
+        }
+        .tip {
+            color:#666;
+            font-size:14px;
+        }
+        .box {
+            background:#fff;
+            border-radius:14px;
+            padding:20px;
+            margin-bottom:20px;
+            box-shadow:0 2px 8px #00000012;
+        }
+        textarea {
+            width:100%;
+            min-height:120px;
+            border:1px solid #ddd;
+            border-radius:10px;
+            padding:12px;
+            font-size:16px;
+            resize: vertical;
+        }
+        .btn-row {
+            display:flex;
+            gap:10px;
+            margin-top:12px;
+            flex-wrap: wrap;
+        }
+        button {
+            flex:1;
+            padding:12px;
+            border-radius:10px;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+        }
+        .btn-voice {
+            background:#4285f4;
+            color:white;
+        }
+        .btn-save {
+            background:#22b573;
+            color:white;
+        }
+        .memory-item {
+            background:#f5f5f5;
+            padding:14px;
+            border-radius:10px;
+            margin-top:12px;
+        }
+        .time-line {
+            font-size:13px;
+            color:#888;
+            margin-bottom:6px;
+        }
+        .setting {
+            margin-top:30px;
+        }
+        .danger-btn {
+            background:#e53935;
+            color:white;
+        }
+    </style>
 </head>
 <body>
-<h1>一个普通人的一生</h1>
-<div class="box">
-<textarea id="inputText" placeholder="在这里打字记录回忆，或者点语音按钮口述"></textarea>
-<div class="btn-group">
-<button class="btn-voice" id="voiceBtn">🎤 语音录入</button>
-<button class="btn-submit" id="aiBtn">✨AI整理</button>
-</div>
-<div class="setting-tip">提示：录音需要Safari授权，所有记录保存在本机浏览器</div>
-</div>
-<div class="box">
-<button class="btn-clear" id="clearBtn">清除全部记忆</button>
-</div>
-<div id="list"></div>
+    <div class="header">
+        <h1>一个普通人的一生</h1>
+        <div class="tip">随时口述、随手记录你的回忆碎片，AI帮你整理成时间线</div>
+    </div>
+
+    <div class="box">
+        <textarea id="inputText" placeholder="在这里输入回忆，或者点语音按钮口述记录"></textarea>
+        <div class="btn-row">
+            <button class="btn-voice" id="voiceBtn">🎤 语音录入（Demo预览）</button>
+            <button class="btn-save" id="aiBtn">✨ AI整理</button>
+        </div>
+    </div>
+
+    <div class="box">
+        <h3>我的回忆时间线</h3>
+        <div id="listBox"></div>
+    </div>
+
+    <div class="box setting">
+        <button class="danger-btn" id="clearAll">清空全部记忆</button>
+    </div>
 
 <script>
-const inputText=document.getElementById('inputText');
-const voiceBtn=document.getElementById('voiceBtn');
-const aiBtn=document.getElementById('aiBtn');
-const clearBtn=document.getElementById('clearBtn');
-const list=document.getElementById('list');
+const inputText = document.getElementById('inputText');
+const listBox = document.getElementById('listBox');
+const voiceBtn = document.getElementById('voiceBtn');
+const aiBtn = document.getElementById('aiBtn');
+const clearAll = document.getElementById('clearAll');
 
-//读取本地历史
-function loadData(){
-const data=JSON.parse(localStorage.getItem('memoryList')||'[]');
-renderList(data);
-}
-function saveData(arr){
-localStorage.setItem('memoryList',JSON.stringify(arr));
-renderList(arr);
-}
-function renderList(arr){
-list.innerHTML='';
-arr.forEach(item=>{
-const div=document.createElement('div');
-div.className='memory-item';
-div.innerText=item;
-list.appendChild(div);
-})
+// 读取本地存储
+let memoryList = JSON.parse(localStorage.getItem("memories")) || [];
+renderList();
+
+voiceBtn.onclick = ()=>{
+    alert("正式版：唤起麦克风录音；当前Demo只是预览按钮");
 }
 
-//模拟AI整理
-aiBtn.onclick=()=>{
-const text=inputText.value.trim();
-if(!text){alert('先写一点回忆内容');return}
-const result=`【整理后的回忆】\n${text}\n（时间：${new Date().toLocaleString()}）`;
-const arr=JSON.parse(localStorage.getItem('memoryList')||'[]');
-arr.push(result);
-saveData(arr);
-inputText.value='';
-alert('AI整理完成，已经保存');
+aiBtn.onclick = ()=>{
+    const raw = inputText.value.trim();
+    if(!raw) return alert("请先输入/口述一段回忆");
+    // 模拟AI整理
+    const now = new Date().toLocaleString();
+    const item = {
+        time: now,
+        content: raw
+    };
+    memoryList.push(item);
+    localStorage.setItem("memories", JSON.stringify(memoryList));
+    renderList();
+    inputText.value = "";
+    alert("✅ AI整理完成，已保存");
 }
 
-//语音识别（浏览器自带）
-voiceBtn.onclick=async()=>{
-if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
-alert('当前浏览器不支持语音识别');
-return;
-}
-const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
-const rec=new Rec();
-rec.lang='zh-CN';
-rec.start();
-rec.onresult=(e)=>{
-inputText.value=e.results[0][0].transcript;
-}
-rec.onerror=(err)=>{
-alert('语音出错：'+err.error);
-}
+clearAll.onclick = ()=>{
+    if(confirm("确定要清空全部记忆吗？这个操作不可恢复！")){
+        memoryList = [];
+        localStorage.removeItem("memories");
+        renderList();
+    }
 }
 
-clearBtn.onclick=()=>{
-if(confirm('确定删除所有回忆吗？删除无法恢复！')){
-localStorage.removeItem('memoryList');
-renderList([]);
+function renderList(){
+    listBox.innerHTML = "";
+    memoryList.forEach(m=>{
+        const div = document.createElement("div");
+        div.className = "memory-item";
+        div.innerHTML = `<div class="time-line">${m.time}</div><div>${m.content}</div>`;
+        listBox.appendChild(div);
+    })
 }
-}
-loadData();
 </script>
 </body>
 </html>
