@@ -1,164 +1,367 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>一个普通人的一生</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        body {
-            background-color: #f7f7f7;
-            padding: 20px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        .header {
-            text-align: center;
-            margin-bottom:24px;
-        }
-        h1 {
-            font-size:22px;
-            color:#333;
-            margin-bottom:6px;
-        }
-        .tip {
-            color:#666;
-            font-size:14px;
-        }
-        .box {
-            background:#fff;
-            border-radius:14px;
-            padding:20px;
-            margin-bottom:20px;
-            box-shadow:0 2px 8px #00000012;
-        }
-        textarea {
-            width:100%;
-            min-height:120px;
-            border:1px solid #ddd;
-            border-radius:10px;
-            padding:12px;
-            font-size:16px;
-            resize: vertical;
-        }
-        .btn-row {
-            display:flex;
-            gap:10px;
-            margin-top:12px;
-            flex-wrap: wrap;
-        }
-        button {
-            flex:1;
-            padding:12px;
-            border-radius:10px;
-            border:none;
-            font-size:16px;
-            cursor:pointer;
-        }
-        .btn-voice {
-            background:#4285f4;
-            color:white;
-        }
-        .btn-save {
-            background:#22b573;
-            color:white;
-        }
-        .memory-item {
-            background:#f5f5f5;
-            padding:14px;
-            border-radius:10px;
-            margin-top:12px;
-        }
-        .time-line {
-            font-size:13px;
-            color:#888;
-            margin-bottom:6px;
-        }
-        .setting {
-            margin-top:30px;
-        }
-        .danger-btn {
-            background:#e53935;
-            color:white;
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>一个普通人的一生</h1>
-        <div class="tip">随时口述、随手记录你的回忆碎片，AI帮你整理成时间线</div>
-    </div>
+    <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+            <title>一个普通人的一生</title>
+        <style>
+                    * {
+                                    box-sizing: border-box;
+                                    margin: 0;
+                                    padding: 0;
+                                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Roboto", sans-serif;
+                                    -webkit-tap-highlight-color: transparent;
+                    }
+                    body {
+                                    background-color: #f7f7f7;
+                                    padding: 20px 16px 40px;
+                                    max-width: 600px;
+                                    margin: 0 auto;
+                                    min-height: 100vh;
+                    }
+                    .header {
+                                    text-align: center;
+                                    margin-bottom: 24px;
+                                    padding-top: 8px;
+                    }
+                    h1 {
+                                    font-size: 22px;
+                                    color: #222;
+                                    margin-bottom: 6px;
+                    }
+                    .tip {
+                                    color: #666;
+                                    font-size: 14px;
+                                    line-height: 1.6;
+                    }
+                    .box {
+                                    background: #fff;
+                                    border-radius: 14px;
+                                    padding: 20px;
+                                    margin-bottom: 16px;
+                                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                    }
+                    textarea {
+                                    width: 100%;
+                                    min-height: 120px;
+                                    border: 1px solid #ddd;
+                                    border-radius: 10px;
+                                    padding: 12px;
+                                    font-size: 16px;
+                                    resize: vertical;
+                                    line-height: 1.6;
+                                    color: #333;
+                                    background: #fafafa;
+                    }
+                    textarea:focus {
+                                    outline: none;
+                                    border-color: #4285f4;
+                                    background: #fff;
+                    }
+                    .btn-row {
+                                    display: flex;
+                                    gap: 10px;
+                                    margin-top: 12px;
+                                    flex-wrap: wrap;
+                    }
+                    button {
+                                    flex: 1;
+                                    min-width: 120px;
+                                    padding: 12px;
+                                    border-radius: 10px;
+                                    border: none;
+                                    font-size: 16px;
+                                    cursor: pointer;
+                                    transition: opacity 0.15s;
+                    }
+                    button:disabled {
+                                    opacity: 0.55;
+                                    cursor: not-allowed;
+                    }
+                    .btn-voice {
+                                    background: #eef2f7;
+                                    color: #445566;
+                    }
+                    .btn-save {
+                                    background: #22b573;
+                                    color: #fff;
+                    }
+                    .btn-save.loading {
+                                    background: #7ecfae;
+                    }
+                    .section-title {
+                                    font-size: 16px;
+                                    color: #333;
+                                    margin-bottom: 12px;
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                    }
+                    .count-badge {
+                                    font-size: 13px;
+                                    color: #888;
+                                    font-weight: normal;
+                    }
+                    .empty {
+                                    text-align: center;
+                                    color: #aaa;
+                                    font-size: 14px;
+                                    padding: 28px 0;
+                    }
+                    .memory-item {
+                                    background: #f5f5f5;
+                                    padding: 14px;
+                                    border-radius: 10px;
+                                    margin-top: 12px;
+                    }
+                    .memory-top {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                    margin-bottom: 6px;
+                    }
+                    .time-line {
+                                    font-size: 13px;
+                                    color: #888;
+                    }
+                    .del-btn {
+                                    background: none;
+                                    border: none;
+                                    color: #e53935;
+                                    font-size: 13px;
+                                    padding: 4px 8px;
+                                    min-width: auto;
+                                    flex: none;
+                    }
+                    .memory-content {
+                                    font-size: 15px;
+                                    color: #333;
+                                    line-height: 1.7;
+                                    white-space: pre-wrap;
+                                    word-break: break-word;
+                    }
+                    .memory-ai {
+                                    margin-top: 10px;
+                                    padding-top: 10px;
+                                    border-top: 1px dashed #ddd;
+                                    font-size: 14px;
+                                    color: #555;
+                                    line-height: 1.7;
+                    }
+                    .memory-ai .ai-label {
+                                    display: inline-block;
+                                    font-size: 12px;
+                                    color: #22b573;
+                                    margin-bottom: 4px;
+                    }
+                    .setting {
+                                    margin-top: 24px;
+                    }
+                    .danger-btn {
+                                    background: #e53935;
+                                    color: #fff;
+                                    width: 100%;
+                    }
+                    .privacy {
+                                    margin-top: 16px;
+                                    text-align: center;
+                                    font-size: 12px;
+                                    color: #999;
+                                    line-height: 1.6;
+                    }
+                </style>
+    </head>
+    <body>
+            <div class="header">
+                        <h1>一个普通人的一生</h1>
+                    <div class="tip">随时口述、随手记录回忆碎片，AI 帮你整理成时间线</div>div>
+            </div>div>
+    
+        <div class="box">
+                <textarea id="inputText" placeholder="在这里输入回忆，例如：1998年夏天，我在老家院子里第一次学会骑自行车……"></textarea>
+                <div class="btn-row">
+                            <button class="btn-voice" id="voiceBtn">🎤 语音录入（暂未接入）</button>button>
+                            <button class="btn-save" id="aiBtn">✨ AI 整理并保存</button>button>
+                </div>div>
+        </div>div>
+    
+        <div class="box">
+                <div class="section-title">
+                            <span>我的回忆时间线</span>
+                            <span class="count-badge" id="countBadge">共 0 条</span>
+                </div>div>
+                <div id="listBox"></div>div>
+        </div>div>
+    
+        <div class="box setting">
+                <button class="danger-btn" id="clearAll">清空全部记忆</button>button>
+        </div>div>
+    
+        <div class="privacy">
+                所有记录仅保存在本机浏览器中，不会上传到服务器
+        </div>div>
+    
+    <script>
+        (function () {
+                const STORAGE_KEY = "ordinary_life_memories";
+                const inputText = document.getElementById("inputText");
+                const listBox = document.getElementById("listBox");
+                const voiceBtn = document.getElementById("voiceBtn");
+                const aiBtn = document.getElementById("aiBtn");
+                const clearAll = document.getElementById("clearAll");
+                const countBadge = document.getElementById("countBadge");
 
-    <div class="box">
-        <textarea id="inputText" placeholder="在这里输入回忆，或者点语音按钮口述记录"></textarea>
-        <div class="btn-row">
-            <button class="btn-voice" id="voiceBtn">🎤 语音录入（Demo预览）</button>
-            <button class="btn-save" id="aiBtn">✨ AI整理</button>
-        </div>
-    </div>
+                // 读取本地存储（容错：数据损坏时回退为空数组）
+                function loadList() {
+                            try {
+                                            const raw = localStorage.getItem(STORAGE_KEY);
+                                            const parsed = raw ? JSON.parse(raw) : [];
+                                            return Array.isArray(parsed) ? parsed : [];
+                            } catch (e) {
+                                            return [];
+                            }
+                }
 
-    <div class="box">
-        <h3>我的回忆时间线</h3>
-        <div id="listBox"></div>
-    </div>
+                function saveList(list) {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                }
 
-    <div class="box setting">
-        <button class="danger-btn" id="clearAll">清空全部记忆</button>
-    </div>
+                let memoryList = loadList();
 
-<script>
-const inputText = document.getElementById('inputText');
-const listBox = document.getElementById('listBox');
-const voiceBtn = document.getElementById('voiceBtn');
-const aiBtn = document.getElementById('aiBtn');
-const clearAll = document.getElementById('clearAll');
+                // 简易 AI 整理（Demo 本地模拟，预留后续替换为真实 API）
+                function mockOrganize(text) {
+                            const sentences = text.split(/[。！？\n]/).map(s => s.trim()).filter(Boolean);
+                            if (sentences.length <= 1) {
+                                            return "一段个人回忆，已按记录时间归档，可后续补充年份与标签。";
+                            }
+                            const main = sentences[0];
+                            const extra = sentences.slice(1).length;
+                            return "要点：" + main + "。共补充 " + extra + " 处细节，建议后续标注发生年份与阶段标签。";
+                }
 
-// 读取本地存储
-let memoryList = JSON.parse(localStorage.getItem("memories")) || [];
-renderList();
+                function formatTime(iso) {
+                            const d = new Date(iso);
+                            if (isNaN(d.getTime())) return iso;
+                            const pad = n => String(n).padStart(2, "0");
+                            return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+                                + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+                }
 
-voiceBtn.onclick = ()=>{
-    alert("正式版：唤起麦克风录音；当前Demo只是预览按钮");
-}
+                function renderList() {
+                            listBox.innerHTML = "";
+                            countBadge.textContent = "共 " + memoryList.length + " 条";
 
-aiBtn.onclick = ()=>{
-    const raw = inputText.value.trim();
-    if(!raw) return alert("请先输入/口述一段回忆");
-    // 模拟AI整理
-    const now = new Date().toLocaleString();
-    const item = {
-        time: now,
-        content: raw
-    };
-    memoryList.push(item);
-    localStorage.setItem("memories", JSON.stringify(memoryList));
-    renderList();
-    inputText.value = "";
-    alert("✅ AI整理完成，已保存");
-}
+                            if (memoryList.length === 0) {
+                                            const empty = document.createElement("div");
+                                            empty.className = "empty";
+                                            empty.textContent = "还没有记录，写下第一段回忆吧";
+                                            listBox.appendChild(empty);
+                                            return;
+                            }
 
-clearAll.onclick = ()=>{
-    if(confirm("确定要清空全部记忆吗？这个操作不可恢复！")){
-        memoryList = [];
-        localStorage.removeItem("memories");
-        renderList();
-    }
-}
+                            // 最新记录排在最上面
+                            const sorted = memoryList.slice().sort((a, b) => b.time.localeCompare(a.time));
 
-function renderList(){
-    listBox.innerHTML = "";
-    memoryList.forEach(m=>{
-        const div = document.createElement("div");
-        div.className = "memory-item";
-        div.innerHTML = `<div class="time-line">${m.time}</div><div>${m.content}</div>`;
-        listBox.appendChild(div);
-    })
-}
-</script>
-</body>
-</html>
+                            sorted.forEach(m => {
+                                            const item = document.createElement("div");
+                                            item.className = "memory-item";
+
+                                            const top = document.createElement("div");
+                                            top.className = "memory-top";
+                                            const time = document.createElement("span");
+                                            time.className = "time-line";
+                                            time.textContent = formatTime(m.time);
+                                            const del = document.createElement("button");
+                                            del.className = "del-btn";
+                                            del.textContent = "删除";
+                                            del.onclick = () => deleteOne(m.id);
+                                            top.appendChild(time);
+                                            top.appendChild(del);
+
+                                            const content = document.createElement("div");
+                                            content.className = "memory-content";
+                                            content.textContent = m.content;
+
+                                            item.appendChild(top);
+                                            item.appendChild(content);
+
+                                            if (m.aiNote) {
+                                                                const ai = document.createElement("div");
+                                                                ai.className = "memory-ai";
+                                                                ai.innerHTML = '<span class="ai-label">AI 整理</span>';
+                                                                const aiText = document.createElement("div");
+                                                                aiText.textContent = m.aiNote;
+                                                                ai.appendChild(aiText);
+                                                                item.appendChild(ai);
+                                            }
+
+                                            listBox.appendChild(item);
+                            });
+                }
+
+                function deleteOne(id) {
+                            const target = memoryList.find(m => m.id === id);
+                            if (!target) return;
+                            if (!confirm("确定删除这条回忆吗？删除后不可恢复。")) return;
+                            memoryList = memoryList.filter(m => m.id !== id);
+                            saveList(memoryList);
+                            renderList();
+                }
+
+                voiceBtn.onclick = () => {
+                            alert("语音录入将在正式版本中接入麦克风录音，当前仅为界面预览。");
+                };
+
+                aiBtn.onclick = () => {
+                            const raw = inputText.value.trim();
+                            if (!raw) {
+                                            alert("请先输入一段回忆");
+                                            return;
+                            }
+
+                            // 加载状态，防止重复提交
+                            aiBtn.disabled = true;
+                            aiBtn.classList.add("loading");
+                            aiBtn.textContent = "正在梳理回忆……";
+
+                            setTimeout(() => {
+                                            const item = {
+                                                                id: Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+                                                                time: new Date().toISOString(),
+                                                                content: raw,
+                                                                aiNote: mockOrganize(raw)
+                                            };
+                                            memoryList.push(item);
+                                            saveList(memoryList);
+                                            renderList();
+                                            inputText.value = "";
+
+                                            aiBtn.disabled = false;
+                                            aiBtn.classList.remove("loading");
+                                            aiBtn.textContent = "✨ AI 整理并保存";
+                                            alert("✅ 已整理并保存到本地时间线");
+                            }, 800);
+                };
+
+                clearAll.onclick = () => {
+                            if (memoryList.length === 0) {
+                                            alert("当前没有任何记忆记录");
+                                            return;
+                            }
+                            if (!confirm("确定要清空全部回忆吗？此操作不可恢复。")) return;
+                            if (!confirm("再次确认：所有本地记录将被永久删除，继续吗？")) return;
+                            memoryList = [];
+                            localStorage.removeItem(STORAGE_KEY);
+                            renderList();
+                };
+
+                renderList();
+        })();
+    </script>
+    </body>
+</html>html>
+
+    </script></span></h1>
+    </body>
+        </style></title>
+    </head>
